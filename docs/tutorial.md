@@ -303,12 +303,12 @@ openspec install
 
 For package-manager installations, use the corresponding package manager to update OpenSpec.
 
-#### 2.4.3 Understand the difference between CLI updates and workflow updates
+#### 2.4.3 Understand the difference between CLI and workflow updates
 
-OpenSpec has two different kinds of updates worth distinguishing:
+OpenSpec has two related but distinct update operations:
 
 - **CLI update:** Updates the OpenSpec executable itself.
-- **Workflow update:** Refreshes OpenSpec's installed workflow and instruction files.
+- **Workflow update:** Refreshes OpenSpec's installed skills and instruction files.
 
 The command:
 
@@ -316,9 +316,15 @@ The command:
 openspec update
 ```
 
-refreshes the workflow files associated with your configured tools and workflows. It is not a general replacement for updating the CLI executable.
+checks for a newer CLI version and refreshes the installed workflow files. The actual CLI upgrade procedure depends on how OpenSpec was installed.
 
-This distinction is particularly important when using an AI coding assistant. The CLI and the instructions available to an assistant should be compatible.
+For example:
+
+- Standalone installation: `openspec install`
+- Homebrew installation: `brew upgrade openspec`
+- npm installation: update the global `@fission-ai/openspec` package using npm.
+
+**Tip:** If you use an AI coding assistant, keep its OpenSpec workflow files up to date as well as the CLI.
 
 #### 2.4.4 Enable shell autocompletion
 
