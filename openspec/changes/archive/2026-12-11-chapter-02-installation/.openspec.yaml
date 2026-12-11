@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-11
+goal: Help readers install OpenSpec and verify that the CLI is correctly configured.
+skip_specs: true
