@@ -1,4 +1,3 @@
-
 # OpenSpec Tutorial
 
 A practical guide to specification-driven development using OpenSpec.
@@ -192,7 +191,9 @@ You now have the basic mental model:
 
 In the next chapter, we will install OpenSpec and verify that the command-line interface is ready to use.
 
-## Chapter 2: Installation
+---
+
+## 2. Installation
 
 ### 2.1 Introduction
 
@@ -399,10 +400,286 @@ Installation methods and requirements can change between releases. Use the offic
 - [OpenSpec GitHub Repository](https://github.com/Fission-AI/OpenSpec)
 - [OpenSpec Releases](https://github.com/Fission-AI/OpenSpec/releases)
 
+---
 
 ## 3. Project Initialization
 
-*Chapter not yet implemented.*
+### 3.1 Introduction
+
+After installing the OpenSpec CLI, the next step is to initialize OpenSpec in a project.
+
+Installation and initialization are two different operations:
+
+- **Installation** makes the `openspec` command available on your machine.
+- **Initialization** creates the OpenSpec structure inside a project and optionally configures integrations with AI coding tools.
+
+This chapter explains how to initialize OpenSpec, understand the generated files and directories, and inspect the project configuration.
+
+We will use the agent-independent approach throughout this tutorial. AI coding-tool integrations are optional and will be introduced separately.
+
+### 3.2 Understanding Project Initialization
+
+OpenSpec is designed to work within a project. Its specifications, changes, and configuration are normally stored alongside the project's source code.
+
+Initializing OpenSpec creates an `openspec/` directory at the root of the project.
+
+This directory provides a common location for:
+
+- Project configuration.
+- Specifications describing expected behavior.
+- Changes currently being developed.
+- Archived changes that have been completed.
+
+Initialization does not create specifications or implement functionality. It prepares the project so that you can start using the OpenSpec workflow.
+
+### 3.3 Initializing OpenSpec
+
+#### 3.3.1 Initialize from the project root
+
+Before initializing OpenSpec, navigate to the root directory of your project.
+
+For example:
+
+```bash
+cd /path/to/your-project
+```
+
+Then run:
+
+```bash
+openspec init
+```
+
+The CLI starts the initialization process and, when running interactively, asks which AI coding tools you want to configure.
+
+Follow the prompts to select the tools you use.
+
+If you do not want to configure any AI coding tools, you can skip the selection process and initialize only the OpenSpec project structure:
+
+```bash
+openspec init --tools none
+```
+
+This is the command we use in this tutorial.
+
+**Important:** Run initialization from the project root. Running it from a subdirectory can result in an incorrectly located or failed setup.
+
+#### 3.3.2 Understanding AI-tool integrations
+
+OpenSpec can install workflow instructions and skills for supported AI coding tools.
+
+These integrations allow an AI assistant to understand and follow OpenSpec workflows, such as proposing changes, updating specifications, and implementing tasks.
+
+They are optional. OpenSpec can be used without installing any AI-tool integration.
+
+There are two main installation scopes:
+
+**Global installation**
+
+The workflow files are installed on your machine and can be shared across projects.
+
+This is the default for new setups unless the selected tool or configuration requires another scope.
+
+**Project installation**
+
+The workflow files are stored in the repository and can be shared with other contributors.
+
+To explicitly select project scope, use:
+
+```bash
+openspec init --scope project
+```
+
+You can also select specific tools without using the interactive picker:
+
+```bash
+openspec init --scope project --tools TOOL_ID
+```
+
+Replace `TOOL_ID` with a supported tool identifier. The available identifiers and integration instructions are maintained in the official documentation.
+
+For this tutorial, we use `--tools none`, so neither global nor project-level AI-tool integration files are installed.
+
+**Tip:** If you work on a team and want everyone to have the same committed workflow instructions, project scope may be more appropriate. If you work across several repositories on your own machine, global scope can avoid duplicating those files.
+
+For supported tools and current integration options, consult the [official setup guide](https://openspec.dev/docs/setup).
+
+#### 3.3.3 Re-running initialization
+
+Initialization can be run again when necessary.
+
+For example, you might want to add an AI-tool integration after initially using `--tools none`.
+
+OpenSpec can refresh integrations that are already installed and add newly selected tools.
+
+Before re-running initialization on an existing project, review the options and scope carefully, especially if you have modified integration files.
+
+**Important:** Older OpenSpec projects may contain legacy generated files or OpenSpec marker blocks in files such as `CLAUDE.md` or `AGENTS.md`. Initialization can remove some of these. In particular, using `--force`, specifying tools, or running non-interactively can cause legacy cleanup to happen without asking for confirmation. Back up custom changes before re-running initialization on an older project.
+
+### 3.4 Understanding the Generated Directory Structure
+
+A typical initialized OpenSpec project has the following structure:
+
+```text
+your-project/
+└── openspec/
+    ├── config.yaml
+    ├── specs/
+    └── changes/
+        └── archive/
+```
+
+Let's examine the purpose of each element.
+
+#### 3.4.1 `openspec/config.yaml`
+
+This is the main project configuration file.
+
+It defines the workflow schema and can provide additional guidance for OpenSpec operations.
+
+A basic configuration looks like this:
+
+```yaml
+schema: spec-driven
+```
+
+This selects the `spec-driven` workflow schema.
+
+Additional settings can be introduced as the project requires them. We will explore these in the next section.
+
+#### 3.4.2 `openspec/specs/`
+
+This directory stores the project's specifications.
+
+Specifications describe the expected behavior and requirements of the system.
+
+A newly initialized project may have an empty `specs/` directory.
+
+We will learn how to create and organize specifications in Chapter 4.
+
+#### 3.4.3 `openspec/changes/`
+
+This directory contains changes that are currently being planned or implemented.
+
+Each change has its own directory containing the relevant planning artifacts and, when applicable, specification updates.
+
+We will create our first change in Chapter 4.
+
+#### 3.4.4 `openspec/changes/archive/`
+
+Completed changes are stored here after they have been archived.
+
+The archive preserves the history of completed work and its associated planning artifacts.
+
+This allows the project to retain a record of how it evolved.
+
+### 3.5 Understanding the Project Configuration
+
+The `openspec/config.yaml` file controls how OpenSpec works within a project.
+
+The main configuration fields include:
+
+| Field | Purpose |
+|---|---|
+| `schema` | Selects the workflow schema used for new changes. |
+| `context` | Provides project-wide information and guidance. |
+| `rules` | Adds guidance for individual artifacts, such as proposals or tasks. |
+| `operations` | Provides additional guidance for operations such as applying or archiving changes. |
+
+The only required field in a basic configuration is `schema`.
+
+For example:
+
+```yaml
+schema: spec-driven
+```
+
+You can optionally add project context:
+
+```yaml
+schema: spec-driven
+
+context: |
+  This project is a tutorial about OpenSpec.
+  All examples should be understandable without an AI coding agent.
+```
+
+You can also define rules for specific artifacts:
+
+```yaml
+rules:
+  proposal:
+    - Keep proposals concise.
+  tasks:
+    - Break work into small, verifiable tasks.
+```
+
+These are illustrative examples. You should only add context and rules that provide useful guidance to your project.
+
+**Tip:** Keep the configuration concise. Avoid duplicating information that is already documented in your README or can be discovered by inspecting the project.
+
+We will explore the specification format and how OpenSpec uses it in Chapter 4.
+
+For the complete list of supported configuration fields, consult the [official configuration reference](https://openspec.dev/docs/configuration/config-yaml).
+
+### 3.6 Inspecting an Initialized Project
+
+After initialization, it is useful to inspect what OpenSpec created.
+
+From the project root, run:
+
+```bash
+find openspec -type f | sort
+```
+
+On Windows PowerShell, you can use:
+
+```powershell
+Get-ChildItem openspec -Recurse -File
+```
+
+You can inspect the configuration file directly:
+
+```bash
+cat openspec/config.yaml
+```
+
+On Windows PowerShell:
+
+```powershell
+Get-Content openspec/config.yaml
+```
+
+You should be able to identify the configuration file and the directories used for specifications, active changes, and archived changes.
+
+If you initialized with `--tools none`, you should not expect AI-tool integration files to have been installed.
+
+### 3.7 Initialization Checklist
+
+Before continuing, make sure that:
+
+- [ ] OpenSpec has been initialized from the project root.
+- [ ] The `openspec/` directory exists.
+- [ ] The `openspec/config.yaml` file exists.
+- [ ] The configuration contains the expected schema.
+- [ ] The `specs/`, `changes/`, and `changes/archive/` directories are present.
+- [ ] You understand that AI-tool integrations are optional.
+- [ ] You understand the difference between global and project integration scopes.
+
+At this point, your project is ready to use OpenSpec.
+
+You have installed the CLI and initialized OpenSpec in your project. You are now ready to start managing changes.
+
+In Chapter 4, we will create our first change, introduce the specification format, and work through the planning artifacts.
+
+### 3.8 Official References
+
+- [OpenSpec Setup Guide](https://openspec.dev/docs/setup)
+- [OpenSpec CLI Reference](https://openspec.dev/docs/cli)
+- [OpenSpec Project Configuration](https://openspec.dev/docs/configuration/config-yaml)
+- [OpenSpec GitHub Repository](https://github.com/Fission-AI/OpenSpec)
+
+---
 
 ## 4. Creating Your First Change
 

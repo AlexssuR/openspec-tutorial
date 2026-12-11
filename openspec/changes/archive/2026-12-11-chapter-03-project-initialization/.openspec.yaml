@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-11
+goal: Teach readers how to initialize OpenSpec, understand the generated
+  structure, and configure optional AI tool integrations.
+skip_specs: true  
