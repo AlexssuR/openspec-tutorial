@@ -683,7 +683,473 @@ In Chapter 4, we will create our first change, introduce the specification forma
 
 ## 4. Creating Your First Change
 
-*Chapter not yet implemented.*
+### 4.1. Introduction
+
+OpenSpec projects evolve through changes. A change is a self-contained proposal for a piece of work. It records why the work is needed, what behavior or capability should change, how the work is expected to be approached, and which tasks are required.
+
+In this chapter, we will create and plan our first change using the `spec-driven` schema.
+
+By the end of the chapter, you will know how to:
+
+- Create a change using the OpenSpec CLI.
+- Understand the files and directories in a change.
+- Write a proposal that explains the motivation and scope.
+- Define requirements and scenarios in a specification delta.
+- Distinguish current main specifications from proposed specification deltas.
+- Understand the purpose of the design and tasks artifacts.
+- Review and validate a planned change.
+
+We will use the tutorial project itself as the practical example. Its first capability will be `tutorial-content`, which describes the expected organization and learning qualities of this documentation project.
+
+**Scope of this chapter:** We will finish with a planned and validated change. Implementing the work is covered in Chapter 5; final validation and archiving are covered in Chapter 6.
+
+### 4.2. Understanding a Change and Its Artifacts
+
+An OpenSpec change groups the documents needed to plan one piece of work.
+
+The default `spec-driven` schema uses four artifacts:
+
+| Artifact | File or directory | Purpose |
+|---|---|---|
+| Proposal | `proposal.md` | Explains why the change is needed and what it intends to accomplish. |
+| Specifications | `specs/<capability>/spec.md` | Defines the proposed behavior through requirements and scenarios. |
+| Design | `design.md` | Describes how the change should be approached. |
+| Tasks | `tasks.md` | Breaks the work into an implementation checklist. |
+
+Each artifact has a distinct role:
+
+- The **proposal** explains the motivation and scope.
+- The **specification delta** describes what requirements are being added, modified, removed, or renamed.
+- The **design** explains the approach and important decisions.
+- The **tasks** organize the work needed to deliver the change.
+
+The usual drafting order is proposal first, then specifications and design (either can come next), and tasks after both. The tasks depend on the proposal, specifications, and design being sufficiently clear.
+
+A design is optional for changes that do not need one. In this tutorial, we include it so that readers can learn all four artifacts in the standard workflow.
+
+### 4.3. Creating a Change
+
+Active changes are stored in `openspec/changes/`.
+
+The general command is:
+
+```bash
+openspec new change <change-name>
+```
+
+For this tutorial, create the change with a description and a goal:
+
+```bash
+openspec new change chapter-04-creating-your-first-change \
+  --description "Add Chapter 4: Creating Your First Change." \
+  --goal "Teach readers how to create, plan, specify, and validate their first OpenSpec change."
+```
+
+Use a short, descriptive name in kebab-case. The name becomes the change directory and is used in later CLI commands.
+
+The `--description` option creates a human-readable `README.md` in the change directory. The `--goal` option records the goal in the change metadata. The CLI creates the change directory and its `.openspec.yaml` metadata file; it does not automatically write the proposal, specification, design, or tasks.
+
+After running the command above, the initial structure is:
+
+```text
+openspec/
+└── changes/
+    └── chapter-04-creating-your-first-change/
+        ├── .openspec.yaml
+        └── README.md
+```
+
+The remaining artifacts are added as we plan the change.
+
+**Tip:** Run OpenSpec commands from the project root so that the change is created under the intended `openspec/` directory.
+
+### 4.4. The Proposal: Explaining Why and What
+
+The proposal is the first planning artifact. It explains the problem or opportunity, the intended scope, and which capabilities are affected.
+
+Create or open:
+
+```text
+openspec/changes/chapter-04-creating-your-first-change/proposal.md
+```
+
+A proposal normally contains these sections:
+
+- **Why:** The problem or opportunity and why the change is needed.
+- **What Changes:** A concise list of the proposed changes.
+- **Capabilities:** The new capabilities being introduced and existing capabilities whose requirements will change.
+- **Impact:** The parts of the project expected to be affected.
+
+For our tutorial, the proposal explains why readers need to learn the change workflow and identifies `tutorial-content` as a new capability.
+
+A simplified example is:
+
+```markdown
+# Proposal: Creating Your First Change
+
+## Why
+
+Readers know how to install and initialize OpenSpec, but have
+not yet planned a change. They need a practical introduction
+to the change workflow and its artifacts.
+
+## What Changes
+
+- Explain what an OpenSpec change is.
+- Demonstrate creating a change with the CLI.
+- Explain the proposal, specifications, design, and tasks.
+- Introduce requirements, scenarios, and delta operations.
+- Demonstrate reviewing and validating a planned change.
+
+## Capabilities
+
+### New Capabilities
+
+- tutorial-content: Defines the organization and learning
+  expectations of the OpenSpec tutorial.
+
+### Modified Capabilities
+
+## Impact
+
+- docs/tutorial.md
+- openspec/specs/tutorial-content/
+- openspec/changes/
+```
+
+The `Capabilities` section is important: each new or modified capability listed there must have a corresponding specification delta, unless the change explicitly skips specifications because it has no specification-level behavior change.
+
+Keep the proposal focused on why and what. Detailed design decisions belong in `design.md`, and implementation steps belong in `tasks.md`.
+
+### 4.5. Specifications: Defining What Is Expected
+
+Specifications describe the expected behavior or qualities of a capability. They should express requirements that can be reviewed or checked, rather than prescribing internal implementation steps.
+
+A specification is organized around:
+
+- A **capability**, which groups related behavior.
+- **Requirements**, which state what must be true.
+- **Scenarios**, which describe concrete situations and expected outcomes.
+
+#### Main specifications and change specifications
+
+OpenSpec keeps current specifications and proposed changes to those specifications in different locations.
+
+**Main specifications** live in:
+
+```text
+openspec/specs/
+```
+
+They are the current, accepted specification for each capability.
+
+**Specification deltas** live inside an active change:
+
+```text
+openspec/changes/<change-name>/specs/<capability>/spec.md
+```
+
+A delta describes only what the change proposes to do to a capability's current specification. It is not a second copy of the entire main specification.
+
+At the beginning of this tutorial project, `openspec/specs/` is empty. Our first specification is therefore introduced as a delta in the Chapter 4 change.
+
+Before archiving, the relevant structure looks like this:
+
+```text
+openspec/
+├── specs/
+│   └── (no main capability specifications yet)
+└── changes/
+    └── chapter-04-creating-your-first-change/
+        └── specs/
+            └── tutorial-content/
+                └── spec.md
+```
+
+After the change is implemented and archived in Chapter 6, OpenSpec will apply the delta and create the main specification:
+
+```text
+openspec/
+└── specs/
+    └── tutorial-content/
+        └── spec.md
+```
+
+This is why the two `specs/` directories are not interchangeable: the one under `changes/<change-name>/` contains proposed updates; the top-level one contains the current accepted specifications.
+
+#### The structure of a specification
+
+A main specification typically has a title, an optional purpose, and a `## Requirements` section.
+
+For example, this is an illustrative main specification:
+
+```markdown
+# Tutorial Content Specification
+
+## Purpose
+
+Defines the organization and practical learning expectations
+of the OpenSpec tutorial.
+
+## Requirements
+
+### Requirement: Chapter Organization
+
+Each completed tutorial chapter MUST have a clear title,
+an introduction, and logically organized sections.
+
+#### Scenario: Reader opens a completed chapter
+
+- **WHEN** a reader opens a completed tutorial chapter
+- **THEN** the chapter presents its subject clearly
+- **AND** its sections follow a logical learning sequence
+```
+
+A **requirement** states an expected behavior or constraint. Give it a descriptive name and write its description so that it can be evaluated.
+
+A **scenario** describes one situation in which the requirement applies. Scenario headings must use four hash characters:
+
+```markdown
+#### Scenario: Reader opens a completed chapter
+```
+
+Scenarios use a Given/When/Then style:
+
+- **GIVEN:** Establishes relevant initial context.
+- **WHEN:** Describes the event or condition.
+- **THEN:** Describes the expected outcome.
+- **AND:** Adds another condition or outcome.
+
+GIVEN is optional when no extra initial context is needed. A scenario should include a WHEN or GIVEN step and a THEN step.
+
+#### Normative language
+
+Use clear normative language in requirement descriptions:
+
+- `MUST` or `SHALL` expresses a mandatory requirement.
+- Avoid using `SHOULD` or `MAY` as substitutes for mandatory requirements. If something is optional or only recommended, describe that distinction explicitly so the requirement is not ambiguous.
+
+Keep requirement descriptions concise and testable. Put examples, conditions, and alternative outcomes in scenarios rather than packing several behaviors into one long requirement.
+
+#### Specification delta operations
+
+A change proposes differences to the main specification using delta headings. OpenSpec supports four operations.
+
+**ADDED Requirements** introduce new requirements. This is the operation used by our first capability. The following is the delta we create for the tutorial project:
+
+```markdown
+# Tutorial Content Specification
+
+## Purpose
+
+Defines the organization and practical learning expectations
+of the OpenSpec tutorial.
+
+## ADDED Requirements
+
+### Requirement: Chapter Organization
+
+Each completed tutorial chapter MUST have a clear title,
+an introduction, and logically organized sections.
+
+#### Scenario: Reader opens a completed chapter
+
+- **WHEN** a reader opens a completed tutorial chapter
+- **THEN** the chapter presents its subject clearly
+- **AND** its sections follow a logical learning sequence
+
+### Requirement: Practical Learning Examples
+
+The tutorial MUST include practical examples for the OpenSpec
+concepts it teaches.
+
+#### Scenario: Reader learns an OpenSpec workflow
+
+- **WHEN** a chapter introduces an OpenSpec concept or workflow
+- **THEN** the chapter provides a relevant practical example
+- **AND** the example is consistent with the documented behavior
+```
+
+Because `tutorial-content` is a new capability, its delta includes a `## Purpose` section. The purpose describes the capability and becomes the purpose of the main specification when the delta is archived.
+
+**MODIFIED Requirements** change an existing requirement. Include the complete updated requirement and all its scenarios, not just the sentence that changed:
+
+```markdown
+## MODIFIED Requirements
+
+### Requirement: Chapter Organization
+
+Each completed tutorial chapter MUST have a clear title,
+an introduction, logically organized sections, and a summary.
+
+#### Scenario: Reader opens a completed chapter
+
+- **WHEN** a reader opens a completed tutorial chapter
+- **THEN** the chapter presents its subject clearly
+- **AND** its sections follow a logical learning sequence
+- **AND** it provides a summary of the key concepts
+```
+
+Use this only when the existing behavior described by that requirement is changing. The requirement name must match the existing main specification.
+
+**REMOVED Requirements** remove an existing requirement. Include both a reason and migration guidance:
+
+```markdown
+## REMOVED Requirements
+
+### Requirement: Legacy Chapter Format
+
+The tutorial MUST use the legacy chapter format.
+
+**Reason:** The tutorial has adopted a consistent chapter structure.
+
+**Migration:** Update existing chapters to follow the new structure.
+```
+
+**RENAMED Requirements** change a requirement's name without changing its behavior. Use the FROM/TO format:
+
+```markdown
+## RENAMED Requirements
+
+- FROM: `### Requirement: Chapter Organization`
+- TO: `### Requirement: Tutorial Chapter Structure`
+```
+
+These examples explain the syntax. In a real change, use only the operations that apply. Do not add a MODIFIED, REMOVED, or RENAMED section merely to demonstrate it in a change that does not need that operation.
+
+### 4.6. The Design: Explaining How
+
+The design describes the approach for delivering the change. It records relevant context, important decisions, constraints, and trade-offs.
+
+Create or open:
+
+```text
+openspec/changes/chapter-04-creating-your-first-change/design.md
+```
+
+A design commonly covers:
+
+- **Context:** Existing conditions and constraints relevant to the change.
+- **Goals / Non-Goals:** What the design aims to achieve and what is outside its scope.
+- **Decisions:** Important choices and the reasons for making them.
+- **Risks / Trade-offs:** Potential problems, limitations, or consequences.
+
+The design should explain how the work will be approached without repeating the specification or becoming a line-by-line implementation guide.
+
+A design is optional for a change that does not need one. We include it in this tutorial to demonstrate the complete planning workflow.
+
+For our example, the design explains the chapter's learning sequence and why the tutorial uses one continuous example across the artifacts.
+
+### 4.7. Tasks: Organizing the Work
+
+The `tasks.md` artifact turns the planned change into a checklist of implementation work.
+
+Create or open:
+
+```text
+openspec/changes/chapter-04-creating-your-first-change/tasks.md
+```
+
+Tasks should be specific, manageable, and connected to the proposal, specifications, and design.
+
+For example:
+
+```markdown
+# Tasks
+
+## 1. Explain the Change Workflow
+
+- [ ] 1.1 Explain what an OpenSpec change is.
+- [ ] 1.2 Demonstrate creating a change with the CLI.
+- [ ] 1.3 Explain the purpose of the proposal.
+
+## 2. Introduce the Planning Artifacts
+
+- [ ] 2.1 Explain requirements and scenarios.
+- [ ] 2.2 Explain main specifications and specification deltas.
+- [ ] 2.3 Explain the design artifact.
+- [ ] 2.4 Explain the tasks artifact.
+
+## 3. Complete the Chapter
+
+- [ ] 3.1 Add Chapter 4 to docs/tutorial.md.
+- [ ] 3.2 Review the examples and command references.
+```
+
+The checkbox syntax records progress:
+
+- `[ ]` means the task is not yet complete.
+- `[x]` means the task has been completed.
+
+Do not check a task simply because it has been planned. Check it when the corresponding work has actually been completed. We will use the checklist during implementation in Chapter 5.
+
+### 4.8. Reviewing and Validating the Change
+
+Before implementation, review the planning artifacts together:
+
+1. Read `proposal.md` and confirm that the motivation and scope are clear.
+2. Check that every capability listed in the proposal has a corresponding delta file, unless specifications are intentionally skipped.
+3. Review the requirements and scenarios for clarity and testability.
+4. Read `design.md` and confirm that the approach is consistent with the proposal and specifications.
+5. Read `tasks.md` and confirm that it covers the work needed to deliver the change.
+
+OpenSpec provides commands to inspect artifact progress and validate the change.
+
+**Check artifact status:**
+
+```bash
+openspec status --change chapter-04-creating-your-first-change
+```
+
+This reports the completion state of the planning artifacts, such as proposal, specs, design, and tasks. It does not mean that every checkbox inside `tasks.md` has been completed.
+
+**Validate the change:**
+
+```bash
+openspec validate chapter-04-creating-your-first-change --strict
+```
+
+Validation checks whether the change follows the expected OpenSpec structure and specification format. Strict validation also treats certain specification warnings as errors.
+
+A successful validation means the change is structurally valid. It does not mean that the proposed work has been implemented or that its requirements have already been fulfilled.
+
+If validation reports an error, correct the relevant artifact and run validation again.
+
+Because this tutorial uses a manual, agent-independent workflow, you do not need to run an AI-agent instruction command such as `openspec instructions apply`. That command provides workflow instructions for an AI coding agent; it is not required when you are creating and reviewing the artifacts yourself.
+
+### 4.9. Chapter Checklist
+
+By the end of this chapter, you should be able to:
+
+- [ ] Explain what an OpenSpec change is.
+- [ ] Create a change using the OpenSpec CLI.
+- [ ] Explain the purpose of the proposal.
+- [ ] Distinguish main specifications from change specification deltas.
+- [ ] Write requirements and scenarios.
+- [ ] Recognize ADDED, MODIFIED, REMOVED, and RENAMED operations.
+- [ ] Explain the purpose of the design document.
+- [ ] Organize implementation work using tasks.
+- [ ] Check artifact status and validate a planned change.
+
+At this point, the change should be planned and validated, but not yet implemented or archived.
+
+### 4.10. What Comes Next?
+
+We have created a change and documented why it is needed, what is expected, how the work should be approached, and which tasks need to be completed.
+
+The next step is implementation.
+
+In Chapter 5, we will work through the tasks in the change, update their checkboxes as work is completed, and compare the result with the requirements and design.
+
+### 4.11. Official References
+
+- [OpenSpec Quickstart](https://openspec.dev/docs/quickstart)
+- [Spec-driven Schema](https://openspec.dev/docs/schemas/spec-driven)
+- [OpenSpec CLI Reference](https://openspec.dev/docs/cli)
+- [OpenSpec FAQ: Specs and Changes](https://github.com/Fission-AI/OpenSpec/blob/main/docs/faq.md)
+- [OpenSpec GitHub Repository](https://github.com/Fission-AI/OpenSpec)
+
+---
 
 ## 5. Implementing a Change
 
