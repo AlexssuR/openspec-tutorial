@@ -192,9 +192,207 @@ You now have the basic mental model:
 
 In the next chapter, we will install OpenSpec and verify that the command-line interface is ready to use.
 
-## 2. Installation
+## Chapter 2: Installation
 
-*Chapter not yet implemented.*
+### 2.1 Introduction
+
+Before using OpenSpec in a project, you need to install its command-line interface (CLI).
+
+OpenSpec supports macOS, Linux, and Windows, with several installation methods. Instead of reproducing every installation command in this tutorial, we will use the official installation guide as the source for platform-specific instructions.
+
+This keeps the tutorial focused on understanding the installation process and what to do after installation, while reducing the risk of outdated commands.
+
+> **Important:** Installing OpenSpec makes the `openspec` command available on your machine. It does not initialize OpenSpec in a project. Project initialization is covered in Chapter 3.
+
+### 2.2 Prerequisites and Installation Methods
+
+The prerequisites depend on the installation method you choose.
+
+The recommended standalone installer does not require Node.js. Other installation methods, such as npm, pnpm, Bun, and Yarn, require Node.js 22.20.0 or newer. Homebrew and Nix provide their own Node.js dependency.
+
+Before choosing a method, consider the following:
+
+- **Standalone installer:** Recommended for most users. It avoids requiring Node.js and installs the CLI directly.
+- **Package managers:** Useful if you already manage command-line tools through npm, pnpm, Bun, Yarn Classic, or Homebrew.
+- **Nix:** An option for users who manage their development environments with Nix.
+- **Manual installation:** Available for users who prefer to download and install the executable themselves.
+
+For the current installation commands, operating-system instructions, and supported alternatives, consult:
+
+**[Official OpenSpec Installation Guide](https://openspec.dev/docs/installation)**
+
+Follow the instructions for your operating system and chosen installation method.
+
+### 2.3 Verifying the Installation
+
+After installation, open a new terminal window if necessary and verify that the CLI is accessible.
+
+First, check the installed version:
+
+```bash
+openspec --version
+```
+
+A successful installation prints the OpenSpec version.
+
+Next, inspect the CLI information:
+
+```bash
+openspec version
+```
+
+This command provides more detail, including the version and installation method.
+
+Finally, inspect the available commands:
+
+```bash
+openspec --help
+```
+
+The help output provides an overview of the CLI and its available commands.
+
+If these commands work, OpenSpec is installed and accessible from your terminal.
+
+### 2.4 Useful Tips After Installation
+
+#### 2.4.1 Check which executable is being used
+
+If you have installed OpenSpec more than once, your terminal might be using a different copy than you expect.
+
+On macOS and Linux:
+
+```bash
+which -a openspec
+```
+
+On Windows PowerShell:
+
+```powershell
+where.exe openspec
+```
+
+These commands help identify multiple installations and possible `PATH` conflicts.
+
+The detailed version command is also useful:
+
+```bash
+openspec version
+```
+
+It identifies how the currently running CLI was installed.
+
+**Tip:** Avoid installing OpenSpec through multiple methods unless you have a specific reason. Keeping one installation makes updates and troubleshooting easier.
+
+#### 2.4.2 Check for available updates
+
+You can check whether a newer OpenSpec version is available:
+
+```bash
+openspec version --check
+```
+
+This checks for a newer release without installing it.
+
+The update procedure depends on the installation method. Consult the official installation guide before updating.
+
+For the standalone installation, the CLI provides:
+
+```bash
+openspec install
+```
+
+For package-manager installations, use the corresponding package manager to update OpenSpec.
+
+#### 2.4.3 Understand the difference between CLI updates and workflow updates
+
+OpenSpec has two different kinds of updates worth distinguishing:
+
+- **CLI update:** Updates the OpenSpec executable itself.
+- **Workflow update:** Refreshes OpenSpec's installed workflow and instruction files.
+
+The command:
+
+```bash
+openspec update
+```
+
+refreshes the workflow files associated with your configured tools and workflows. It is not a general replacement for updating the CLI executable.
+
+This distinction is particularly important when using an AI coding assistant. The CLI and the instructions available to an assistant should be compatible.
+
+#### 2.4.4 Enable shell autocompletion
+
+OpenSpec supports shell completion for supported shells.
+
+If you want to use tab completion when entering OpenSpec commands, consult the CLI documentation and run:
+
+```bash
+openspec completion --help
+```
+
+The CLI provides commands to generate, install, and uninstall completion scripts.
+
+**Tip:** Shell completion is optional. It can make the CLI more convenient, but it is not required to follow this tutorial.
+
+#### 2.4.5 Remember that installation is machine-wide
+
+OpenSpec is installed once per machine, not separately for every project.
+
+You can use the same CLI installation with multiple repositories. Each project that uses OpenSpec must still be initialized separately.
+
+This distinction will become important in the next chapter.
+
+### 2.5 Troubleshooting
+
+#### 2.5.1 The `openspec` command is not found
+
+The installation directory might not be included in your system's `PATH`.
+
+Check the installation instructions for your chosen method. If the installer printed a command to update your `PATH`, make sure you followed it.
+
+Open a new terminal after changing the environment configuration.
+
+#### 2.5.2 The Node.js version is too old
+
+If you chose a Node.js package-manager installation, check your version:
+
+```bash
+node --version
+```
+
+The current requirement is Node.js 22.20.0 or newer.
+
+If your version is older, update Node.js or consider using the standalone installer instead.
+
+#### 2.5.3 The wrong OpenSpec installation is running
+
+If multiple installations exist, your `PATH` may prioritize an older copy.
+
+Use the commands from section 2.4.1 to identify which executable is being used. Remove or adjust outdated installations as appropriate for the installation method.
+
+For more installation-specific troubleshooting, refer to the [official installation guide](https://openspec.dev/docs/installation).
+
+### 2.6 Installation Checklist
+
+Before continuing, make sure that:
+
+- [ ] OpenSpec has been installed using a supported method.
+- [ ] The `openspec` command is accessible from your terminal.
+- [ ] `openspec --version` prints a version number.
+- [ ] `openspec version` identifies the running installation.
+- [ ] `openspec --help` displays the CLI help.
+
+You do not need to run `openspec init` yet. We will do that in the next chapter.
+
+### 2.7 Official References
+
+Installation methods and requirements can change between releases. Use the official documentation as the authoritative source:
+
+- [OpenSpec Installation Guide](https://openspec.dev/docs/installation)
+- [OpenSpec CLI Reference](https://openspec.dev/docs/cli)
+- [OpenSpec GitHub Repository](https://github.com/Fission-AI/OpenSpec)
+- [OpenSpec Releases](https://github.com/Fission-AI/OpenSpec/releases)
+
 
 ## 3. Project Initialization
 
