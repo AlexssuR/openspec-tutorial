@@ -1329,4 +1329,308 @@ For our tutorial chapter, this means reviewing the actual content and asking:
 
 ## 6. Validating and Archiving Changes
 
-*Chapter not yet implemented.*
+### 6.1 Introduction
+
+In the previous chapters, we created an OpenSpec change, defined its requirements, and used those requirements to guide implementation.
+
+There is one final stage in the workflow: confirming that the change is complete, validating its planning artifacts, and archiving it.
+
+Archiving is important because it closes the change and incorporates its specification delta into the project's accepted specifications. The archived change also remains available as a record of the work.
+
+This chapter covers the final steps of the OpenSpec workflow:
+
+- Review the completed implementation against the specification.
+- Confirm that all implementation tasks are complete.
+- Validate the change's planning artifacts.
+- Generate implementation instructions for an AI coding agent (optional).
+- Archive the change.
+- Verify that the specification delta has been applied.
+- Commit and tag the completed milestone in Git.
+
+### 6.2 Understand What Must Be Validated
+
+Before archiving a change, it is important to distinguish between two different types of validation.
+
+**OpenSpec artifact validation**
+
+OpenSpec checks the structure and consistency of the change's planning artifacts. This includes the proposal, specification delta, design, and tasks.
+
+For example, validation can detect problems such as incorrectly structured requirements or missing scenarios.
+
+**Implementation verification**
+
+This is a review of the actual work performed. You must check whether the implementation satisfies the requirements and scenarios defined in the specification.
+
+OpenSpec artifact validation does not independently prove that the implementation is correct.
+
+For our tutorial project, implementation verification means reviewing the completed chapter and checking that it satisfies the `tutorial-content` specification.
+
+Both types of checks are necessary before archiving.
+
+### 6.3 Review the Completed Change
+
+Start by reviewing the change's implementation and planning artifacts.
+
+For a documentation change, check that:
+
+- The chapter covers the requirements defined in the specification.
+- The examples and commands are accurate.
+- The content follows the approved design.
+- All implementation tasks have actually been completed.
+- The Markdown structure and links are correct.
+- No unresolved work remains.
+
+Open the change's `tasks.md` and make sure every completed task is marked with `[x]`.
+
+Do not mark a task as complete simply because the corresponding work has started. Review the result first.
+
+The task checklist is a record of implementation progress, so it must reflect the actual state of the work.
+
+### 6.4 Validate the Change with OpenSpec
+
+Once the review is complete, run the strict validation command.
+
+```bash
+openspec validate CHANGE_ID --strict
+```
+
+Replace `CHANGE_ID` with the identifier of your active change.
+
+For this tutorial's final chapter, the command is:
+
+```bash
+openspec validate chapter-06-validating-and-archiving-changes --strict
+```
+
+A successful result confirms that OpenSpec considers the change's artifacts valid.
+
+Next, check the artifact status:
+
+```bash
+openspec status --change chapter-06-validating-and-archiving-changes
+```
+
+The output should report that all required planning artifacts are complete.
+
+Remember that these commands serve different purposes:
+
+- `openspec validate` checks the consistency of the artifacts.
+- `openspec status` reports the completion status of the planning artifacts.
+- Reviewing the implementation against the specification confirms whether the actual work meets the expected requirements.
+
+Do not confuse a successful validation result with proof that the implementation is correct.
+
+### 6.5 Generate Instructions for an AI Coding Agent (Optional)
+
+OpenSpec can generate structured implementation instructions from a change's planning artifacts.
+
+Run:
+
+```bash
+openspec instructions apply --change CHANGE_ID --json
+```
+
+For example:
+
+```bash
+openspec instructions apply --change chapter-06-validating-and-archiving-changes --json
+```
+
+The command generates JSON containing instructions and context that an AI coding agent can use to implement the change.
+
+The generated information brings together the planning artifacts:
+
+- **Proposal:** Explains why the change is needed and what it intends to accomplish.
+- **Specifications:** Define the expected behavior through requirements and scenarios.
+- **Design:** Describes the intended approach and constraints.
+- **Tasks:** Provide the implementation checklist.
+
+This gives an AI coding agent structured guidance based on the project's specifications instead of relying only on a short natural-language prompt.
+
+The command does not implement the change, modify project files, or archive it. It generates instructions for an agent to use.
+
+**Note:** This step is optional. Developers following a manual workflow can review the planning artifacts and implement the tasks themselves without generating agent instructions.
+
+### 6.6 Archive the Change
+
+Once the implementation and planning artifacts have been reviewed, the change is ready to be archived.
+
+Run:
+
+```bash
+openspec archive CHANGE_ID
+```
+
+For the current chapter:
+
+```bash
+openspec archive chapter-06-validating-and-archiving-changes
+```
+
+OpenSpec validates the change before archiving. It then presents the proposed specification updates and asks for confirmation.
+
+Review the proposed updates carefully before confirming.
+
+**Important:** If you decline the confirmation to apply specification updates, OpenSpec can still archive the change without updating the main specifications. If you want the delta incorporated, review the proposed updates and confirm them.
+
+**What happens during archiving?**
+
+Archiving performs two important operations:
+
+1. It applies the change's specification delta to the corresponding main specification.
+2. It moves the complete change directory into `openspec/changes/archive/`.
+
+For example, when Chapter 5 was archived, its delta was applied to:
+
+```text
+openspec/specs/tutorial-content/spec.md
+```
+
+The change directory was moved into a dated archive location similar to:
+
+```text
+openspec/
+├── changes/
+│   ├── archive/
+│   │   └── YYYY-MM-DD-chapter-05-implementing-a-change/
+│   │       ├── proposal.md
+│   │       ├── design.md
+│   │       ├── tasks.md
+│   │       └── specs/
+│   │           └── tutorial-content/
+│   │               └── spec.md
+│   └── ...
+└── specs/
+    └── tutorial-content/
+        └── spec.md
+```
+
+The date in the archive directory name is generated when the change is archived.
+
+The specification delta is retained in the archived change as part of its history. Its requirements are also incorporated into the main specification when the update is confirmed.
+
+This gives the project two useful records:
+
+- `openspec/specs/` contains the currently accepted requirements.
+- `openspec/changes/archive/` preserves the history of completed changes and their planning artifacts.
+
+**Important:** Do not use `--skip-specs` when the change contains a specification delta that must be applied. That option is intended for changes that should be archived without updating the main specifications.
+
+### 6.7 Verify the Archive
+
+After archiving, verify that the change was moved successfully.
+
+**List the archived changes:**
+
+```bash
+openspec list --archived
+```
+
+The completed change should appear in the list with a completed status.
+
+**Validate archived task checklists:**
+
+```bash
+openspec validate --archived
+```
+
+This command checks that archived changes have all their task checkboxes completed. It is a useful safeguard against archiving changes with unfinished tasks.
+
+Unlike regular change validation, this command does not validate specification deltas. Those updates have already been handled during archiving.
+
+**Inspect the archived files:**
+
+```bash
+find openspec/changes/archive -type f | sort
+```
+
+**Inspect the main specification:**
+
+```bash
+cat openspec/specs/tutorial-content/spec.md
+```
+
+Confirm that the requirements introduced by the archived change are now present in the main specification.
+
+This is an important part of the workflow: the delta is no longer just a proposal. Its requirements have become part of the accepted specification.
+
+### 6.8 Commit and Tag the Completed Milestone
+
+OpenSpec manages specifications and change history. Git manages the version history of the repository.
+
+Archiving a change does not automatically commit or push anything to Git.
+
+After confirming that the archive and specification updates are correct, review the repository:
+
+```bash
+git status
+```
+
+Stage the completed chapter and OpenSpec changes:
+
+```bash
+git add docs/tutorial.md openspec/
+```
+
+Create a commit:
+
+```bash
+git commit -m "docs: add chapter 6 validating and archiving changes"
+```
+
+Create the milestone tag:
+
+```bash
+git tag -a step-06 -m "Step 06: Validating and archiving changes"
+```
+
+Push the commit and tag:
+
+```bash
+git push origin main
+git push origin step-06
+```
+
+Verify the result:
+
+```bash
+git status
+git log -1 --oneline --decorate
+git show step-06 --no-patch
+git ls-remote origin refs/tags/step-06
+```
+
+The working tree should be clean, `main` should point to the completed commit, and the `step-06` tag should be available on the remote repository.
+
+### 6.9 Chapter Checklist
+
+Before considering a change complete, confirm that:
+
+- [ ] The implementation has been reviewed against the specification.
+- [ ] All implementation tasks are marked complete.
+- [ ] Strict OpenSpec validation passes.
+- [ ] All planning artifacts are complete.
+- [ ] The change has been archived.
+- [ ] The specification delta has been applied to the main specification.
+- [ ] The archived change appears in the archive list.
+- [ ] Archived task validation passes.
+- [ ] The completed work has been committed to Git.
+- [ ] The milestone tag has been created and pushed.
+- [ ] The working tree is clean.
+
+### 6.10 What's Next?
+
+You have now completed the six chapters of this tutorial.
+
+You have learned how to install OpenSpec, initialize a project, create and plan a change, use specifications to guide implementation, and finally validate and archive completed work.
+
+The central idea is that specifications remain relevant throughout the entire development lifecycle. They define what the work should achieve, guide implementation, and provide the basis for reviewing the result.
+
+A completed change is not just code or documentation that happens to work. It is work that has been planned, implemented, checked against its requirements, and incorporated into the project's accepted specifications.
+
+### 6.11 Official References
+
+- [OpenSpec Quickstart](https://openspec.dev/docs/quickstart)
+- [OpenSpec CLI Reference](https://openspec.dev/docs/cli)
+- [OpenSpec Spec-Driven Schema](https://openspec.dev/docs/schemas/spec-driven)
+- [OpenSpec GitHub Repository](https://github.com/Fission-AI/OpenSpec)

@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-12
+goal: Teach readers how to validate a completed change, verify its
+  implementation against the specification, archive it, and confirm that its
+  specification delta has been applied.
