@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-12
+goal: Teach readers how to implement an approved OpenSpec change manually, using
+  the existing tutorial-content specification as the source of truth.

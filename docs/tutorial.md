@@ -1153,7 +1153,179 @@ In Chapter 5, we will work through the tasks in the change, update their checkbo
 
 ## 5. Implementing a Change
 
-*Chapter not yet implemented.*
+### 5.1 Introduction
+
+In this chapter, we will implement the change created for Chapter 5 itself.
+
+We have already prepared its planning artifacts: a proposal, specification delta, design, and tasks. Now we will use those artifacts to guide the implementation of the chapter.
+
+Implementation is the stage where planned work becomes reality. The tasks describe what needs to be done, the design explains the intended approach, and the specifications define the expected results.
+
+One principle is especially important:
+
+**The specification remains the source of truth throughout implementation.**
+
+It is not a document that we write during planning and then forget. We continually refer to it to understand what the implementation must achieve and to check whether the result satisfies the expected requirements.
+
+This chapter follows a manual workflow. You will inspect files, make changes, and verify the results yourself. No specific AI coding assistant is required.
+
+### 5.2 Understand the Specifications Before Implementing
+
+Before starting implementation, inspect both the current specification and the delta belonging to the active change.
+
+For our Chapter 5 change, these files are:
+
+```text
+openspec/
+├── specs/
+│   └── tutorial-content/
+│       └── spec.md
+└── changes/
+    └── chapter-05-implementing-a-change/
+        └── specs/
+            └── tutorial-content/
+                └── spec.md
+```
+
+They have different purposes:
+
+- `openspec/specs/tutorial-content/spec.md` contains the currently accepted requirements.
+- `openspec/changes/chapter-05-implementing-a-change/specs/tutorial-content/spec.md` contains the proposed changes for the active change.
+
+Read them:
+
+```bash
+cat openspec/specs/tutorial-content/spec.md
+```
+
+```bash
+cat openspec/changes/chapter-05-implementing-a-change/specs/tutorial-content/spec.md
+```
+
+The main specification gives you the existing expectations. The delta tells you what this change adds or modifies.
+
+You should understand both before implementing anything.
+
+Remember that the delta is not yet part of the accepted main specification. It remains in the active change until the change is completed and archived.
+
+### 5.3 The Specification Guides Implementation
+
+A specification describes expected outcomes through requirements and scenarios.
+
+Requirements establish what the project MUST, SHOULD, or MAY do. Scenarios describe concrete situations that help determine whether those requirements are satisfied.
+
+During implementation, use these artifacts to answer three questions:
+
+1. What must the result achieve?
+2. Which implementation tasks will help achieve it?
+3. How will we verify that the result satisfies the expected behavior?
+
+Consider the new requirement we introduced in Chapter 5:
+
+**Implementation Guided by Specifications**
+
+It contains three scenarios:
+
+- Translating requirements into implementation tasks.
+- Verifying an implementation against the specification.
+- Handling a specification gap discovered during implementation.
+
+These scenarios give us a practical guide for the work in this chapter.
+
+During implementation, use the main specification as the accepted baseline and the change-local delta as the description of the proposed result. Do not confuse a proposed requirement with an already accepted project requirement. The delta becomes part of the main specification only when the change is archived.
+
+### 5.4 Translate Requirements into Implementation Tasks
+
+A requirement is not necessarily a task. It describes an expected outcome, while a task describes work that needs to be performed to achieve that outcome.
+
+For example, consider this requirement:
+
+> The tutorial MUST explain how to use approved specification requirements and scenarios to guide implementation tasks and verify the completed work.
+
+We can break it down into smaller implementation activities:
+
+| Specification requirement or scenario | Implementation task |
+|---|---|
+| Implementation Guided by Specifications | Add an explanation of how specifications guide implementation. |
+| Translating requirements into implementation tasks | Include a practical requirement-to-task mapping. |
+| Verifying an implementation against the specification | Explain how to review completed work against scenarios. |
+| Implementation reveals a specification gap | Document how to revise planning artifacts when necessary. |
+
+This relationship is important. Every task should contribute to satisfying one or more requirements.
+
+The reverse is also useful: when reviewing a requirement, you should be able to identify which tasks address it.
+
+This is called traceability. It helps prevent requirements from being overlooked and tasks from becoming unrelated to the intended outcome.
+
+### 5.5 Implement Tasks Incrementally
+
+Once you understand the requirements and have a clear implementation plan, work through `tasks.md`.
+
+Inspect the task list:
+
+```bash
+cat openspec/changes/chapter-05-implementing-a-change/tasks.md
+```
+
+Tasks should be completed in manageable steps.
+
+For this tutorial change, implementation means adding the Chapter 5 content to `docs/tutorial.md`. The tasks describe the sections and explanations that need to be written.
+
+A practical workflow is:
+
+1. Select the next incomplete task.
+2. Review the relevant requirement and scenario.
+3. Make the corresponding change.
+4. Check that the result meets the intended expectation.
+5. Mark the task complete in `tasks.md`.
+
+For example, after writing the section explaining the difference between the main specification and a change-local delta, you can mark the corresponding task as complete.
+
+Do not mark a task complete just because you started working on it. Complete the work and check the result first.
+
+Keep the task checklist accurate. It is a record of implementation progress, not simply a list of intentions.
+
+### 5.6 Keep the Design and Specification Aligned
+
+The design describes the implementation approach, while the specification defines the expected results.
+
+They complement each other, but they are not interchangeable.
+
+A design decision explains how we intend to implement something. A specification requirement explains what the result must satisfy.
+
+During implementation, refer to both:
+
+- Use the specification to determine whether the result meets the required expectations.
+- Use the design to understand the planned approach and the decisions behind it.
+
+Sometimes implementation reveals that the original design is impractical or that an assumption was incorrect.
+
+When this happens, review the situation before changing direction. Update the design and affected tasks when the implementation approach changes.
+
+If the expected behavior itself needs to change, update the specification delta as well.
+
+Never silently implement something that contradicts the specification.
+
+### 5.7 Verify the Implementation Against Scenarios
+
+Completing tasks does not automatically mean that the requirements have been satisfied.
+
+You must check the actual result against the relevant scenarios.
+
+For example, our `Implementation Guided by Specifications` requirement includes this scenario:
+
+**Scenario: Verifying an implementation against the specification**
+
+- WHEN a reader completes an implementation task
+- THEN the reader can check the result against the relevant specification scenarios
+- AND identify any requirement that remains unsatisfied
+
+For our tutorial chapter, this means reviewing the actual content and asking:
+
+- Does it explain how to translate requirements into implementation tasks?
+- Does it show how tasks relate to the specification?
+- Does it explain how to verify completed work against scenarios?
+- Does
 
 ## 6. Validating and Archiving Changes
 
