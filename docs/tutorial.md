@@ -10,6 +10,7 @@ A practical guide to specification-driven development using OpenSpec.
 4. [Creating Your First Change](#4-creating-your-first-change)
 5. [Implementing a Change](#5-implementing-a-change)
 6. [Validating and Archiving Changes](#6-validating-and-archiving-changes)
+7. [Working with AI Agents](#7-working-with-ai-agents)
 
 ---
 
@@ -148,6 +149,8 @@ openspec/
 
 The initial directory contains the first two files. The remaining artifacts are created as the change progresses through the workflow.
 
+**Naming note:** While a change is active, its directory uses the plain change name, such as `chapter-01-introduction`. When the change is archived, OpenSpec moves it into `openspec/changes/archive/` and prefixes the name with the archive date, such as `2026-12-10-chapter-01-introduction`. Chapter 6 explains archiving in detail.
+
 Here is what each file does:
 
 | File | Purpose |
@@ -190,6 +193,17 @@ You now have the basic mental model:
 - You can use OpenSpec manually without depending on a particular AI coding agent.
 
 In the next chapter, we will install OpenSpec and verify that the command-line interface is ready to use.
+
+### 1.9 Chapter Checklist
+
+- [ ] You can describe what a specification, a change, and an artifact are.
+- [ ] You can explain the propose, implement, validate, and archive workflow.
+- [ ] You know where the OpenSpec files live in a project.
+
+### 1.10 Official References
+
+- [OpenSpec Quickstart](https://openspec.dev/docs/quickstart)
+- [OpenSpec Concepts](https://openspec.dev/docs/concepts)
 
 ---
 
@@ -614,6 +628,23 @@ rules:
     - Break work into small, verifiable tasks.
 ```
 
+The repository's own `openspec/config.yaml` uses all three fields. Its `context` states that tags are immutable and that documentation changes skip specification deltas. Its `rules` ask every proposal to name the chapter and tag it creates, and every task to end with a check a reviewer can run:
+
+```yaml
+context: |
+  This repository is a documentation-only tutorial about OpenSpec.
+  Each chapter is a Git tag milestone (step-00 onward). Never move or re-create an existing tag; put fixes in a new change.
+
+rules:
+  proposal:
+    - State whether specification deltas are skipped, and why.
+    - Name the chapter number and the tag it will create, if any.
+  tasks:
+    - Finish each task with a check a reviewer can run, such as openspec validate --all --strict or a search for a heading.
+```
+
+Run `openspec status` after editing the file to confirm that OpenSpec still reads it without errors. Rules shape the artifacts created by future changes, so they are most useful when they capture constraints the agent cannot infer from the code.
+
 These are illustrative examples. You should only add context and rules that provide useful guidance to your project.
 
 **Tip:** Keep the configuration concise. Avoid duplicating information that is already documented in your README or can be discovered by inspecting the project.
@@ -683,7 +714,7 @@ In Chapter 4, we will create our first change, introduce the specification forma
 
 ## 4. Creating Your First Change
 
-### 4.1. Introduction
+### 4.1 Introduction
 
 OpenSpec projects evolve through changes. A change is a self-contained proposal for a piece of work. It records why the work is needed, what behavior or capability should change, how the work is expected to be approached, and which tasks are required.
 
@@ -703,7 +734,7 @@ We will use the tutorial project itself as the practical example. Its first capa
 
 **Scope of this chapter:** We will finish with a planned and validated change. Implementing the work is covered in Chapter 5; final validation and archiving are covered in Chapter 6.
 
-### 4.2. Understanding a Change and Its Artifacts
+### 4.2 Understanding a Change and Its Artifacts
 
 An OpenSpec change groups the documents needed to plan one piece of work.
 
@@ -727,7 +758,7 @@ The usual drafting order is proposal first, then specifications and design (eith
 
 A design is optional for changes that do not need one. In this tutorial, we include it so that readers can learn all four artifacts in the standard workflow.
 
-### 4.3. Creating a Change
+### 4.3 Creating a Change
 
 Active changes are stored in `openspec/changes/`.
 
@@ -763,7 +794,7 @@ The remaining artifacts are added as we plan the change.
 
 **Tip:** Run OpenSpec commands from the project root so that the change is created under the intended `openspec/` directory.
 
-### 4.4. The Proposal: Explaining Why and What
+### 4.4 The Proposal: Explaining Why and What
 
 The proposal is the first planning artifact. It explains the problem or opportunity, the intended scope, and which capabilities are affected.
 
@@ -821,7 +852,7 @@ The `Capabilities` section is important: each new or modified capability listed 
 
 Keep the proposal focused on why and what. Detailed design decisions belong in `design.md`, and implementation steps belong in `tasks.md`.
 
-### 4.5. Specifications: Defining What Is Expected
+### 4.5 Specifications: Defining What Is Expected
 
 Specifications describe the expected behavior or qualities of a capability. They should express requirements that can be reviewed or checked, rather than prescribing internal implementation steps.
 
@@ -1017,7 +1048,7 @@ The tutorial MUST use the legacy chapter format.
 
 These examples explain the syntax. In a real change, use only the operations that apply. Do not add a MODIFIED, REMOVED, or RENAMED section merely to demonstrate it in a change that does not need that operation.
 
-### 4.6. The Design: Explaining How
+### 4.6 The Design: Explaining How
 
 The design describes the approach for delivering the change. It records relevant context, important decisions, constraints, and trade-offs.
 
@@ -1040,7 +1071,7 @@ A design is optional for a change that does not need one. We include it in this 
 
 For our example, the design explains the chapter's learning sequence and why the tutorial uses one continuous example across the artifacts.
 
-### 4.7. Tasks: Organizing the Work
+### 4.7 Tasks: Organizing the Work
 
 The `tasks.md` artifact turns the planned change into a checklist of implementation work.
 
@@ -1083,7 +1114,7 @@ The checkbox syntax records progress:
 
 Do not check a task simply because it has been planned. Check it when the corresponding work has actually been completed. We will use the checklist during implementation in Chapter 5.
 
-### 4.8. Reviewing and Validating the Change
+### 4.8 Reviewing and Validating the Change
 
 Before implementation, review the planning artifacts together:
 
@@ -1117,7 +1148,26 @@ If validation reports an error, correct the relevant artifact and run validation
 
 Because this tutorial uses a manual, agent-independent workflow, you do not need to run an AI-agent instruction command such as `openspec instructions apply`. That command provides workflow instructions for an AI coding agent; it is not required when you are creating and reviewing the artifacts yourself.
 
-### 4.9. Chapter Checklist
+### 4.9 Checking the Specification Structure
+
+A specification can pass `openspec validate` and still be hard to test. The sample script `scripts/check_spec.py` adds three measurable checks to every requirement:
+
+- its description uses MUST or SHALL;
+- it has at least one scenario;
+- every scenario has a `- **WHEN**` step and a `- **THEN**` step.
+
+The script uses only the Python standard library:
+
+```bash
+python3 scripts/check_spec.py openspec/specs/tutorial-content/spec.md
+python3 -m unittest discover scripts
+```
+
+The first command prints one line per problem and exits with status 1 when a problem is found. The second runs the unit tests, which cover a valid specification and one failing case for each rule.
+
+Run the checker before you ask for review. It does not judge whether a scenario is correct; it only confirms that the scenario has the structure the rest of the workflow expects.
+
+### 4.10 Chapter Checklist
 
 By the end of this chapter, you should be able to:
 
@@ -1133,7 +1183,7 @@ By the end of this chapter, you should be able to:
 
 At this point, the change should be planned and validated, but not yet implemented or archived.
 
-### 4.10. What Comes Next?
+### 4.11 What Comes Next?
 
 We have created a change and documented why it is needed, what is expected, how the work should be approached, and which tasks need to be completed.
 
@@ -1141,7 +1191,7 @@ The next step is implementation.
 
 In Chapter 5, we will work through the tasks in the change, update their checkboxes as work is completed, and compare the result with the requirements and design.
 
-### 4.11. Official References
+### 4.12 Official References
 
 - [OpenSpec Quickstart](https://openspec.dev/docs/quickstart)
 - [Spec-driven Schema](https://openspec.dev/docs/schemas/spec-driven)
@@ -1325,7 +1375,21 @@ For our tutorial chapter, this means reviewing the actual content and asking:
 - Does it explain how to translate requirements into implementation tasks?
 - Does it show how tasks relate to the specification?
 - Does it explain how to verify completed work against scenarios?
-- Does
+
+If the answer to any of these questions is no, the implementation is incomplete, even when every task is checked off.
+
+### 5.8 Chapter Checklist
+
+- [ ] You can explain why tasks alone do not prove that requirements are met.
+- [ ] You can trace each task to a requirement in the specification.
+- [ ] You know how to check completed work against each scenario.
+- [ ] You know that design and specification must stay aligned during implementation.
+
+### 5.9 Official References
+
+- [OpenSpec Quickstart](https://openspec.dev/docs/quickstart)
+- [OpenSpec CLI Reference](https://openspec.dev/docs/cli)
+- [OpenSpec Spec-Driven Schema](https://openspec.dev/docs/schemas/spec-driven)
 
 ## 6. Validating and Archiving Changes
 
@@ -1622,7 +1686,7 @@ Before considering a change complete, confirm that:
 
 You have now completed the six chapters of this tutorial.
 
-You have learned how to install OpenSpec, initialize a project, create and plan a change, use specifications to guide implementation, and finally validate and archive completed work.
+You have learned how to install OpenSpec, initialize a project, create and plan a change, use specifications to guide implementation, and finally validate and archive completed work. Chapter 7 shows how these same steps work when an AI coding agent does part of the work.
 
 The central idea is that specifications remain relevant throughout the entire development lifecycle. They define what the work should achieve, guide implementation, and provide the basis for reviewing the result.
 
@@ -1633,4 +1697,105 @@ A completed change is not just code or documentation that happens to work. It is
 - [OpenSpec Quickstart](https://openspec.dev/docs/quickstart)
 - [OpenSpec CLI Reference](https://openspec.dev/docs/cli)
 - [OpenSpec Spec-Driven Schema](https://openspec.dev/docs/schemas/spec-driven)
+- [OpenSpec GitHub Repository](https://github.com/Fission-AI/OpenSpec)
+
+---
+
+## 7. Working with AI Agents
+
+### 7.1 Introduction
+
+The earlier chapters do not depend on any AI coding agent. You can run every OpenSpec command yourself. In practice, many developers ask an agent to do part of the work: draft a proposal, implement tasks, or review a change.
+
+This chapter shows the real situations where you use OpenSpec with an agent, and what you must still check yourself.
+
+The rule for every scenario is the same: **the agent proposes, the developer decides.**
+
+### 7.2 Scenario 1: Turning a Request into a Proposal
+
+**Trigger:** a stakeholder asks for a change in one sentence, such as "add a checklist to every chapter."
+
+**OpenSpec commands:**
+
+```bash
+openspec new change add-chapter-checklists
+openspec status --change add-chapter-checklists
+openspec instructions proposal --change add-chapter-checklists
+```
+
+**What the agent may do:** read the proposal instructions and draft `proposal.md`, including the Why, What Changes, Capabilities, and Impact sections.
+
+**What you must check:** the Why section matches the real need, the scope excludes what you did not agree on, and the capabilities name specifications that exist (or are intentionally new).
+
+### 7.3 Scenario 2: Implementing Tasks from Apply Instructions
+
+**Trigger:** the proposal, design, and tasks are approved and you want the agent to implement them.
+
+**OpenSpec commands:**
+
+```bash
+openspec instructions apply --change add-chapter-checklists --json
+```
+
+The JSON output lists the change context, the remaining tasks, and the files to read. Give this output to the agent instead of a free-form description.
+
+**What the agent may do:** complete one task at a time and tick off each finished item in `tasks.md`.
+
+**What you must check:** each change matches the requirement it implements, and the agent did not start tasks outside the approved list.
+
+### 7.4 Scenario 3: Reviewing Agent Output Against Scenarios
+
+**Trigger:** the agent reports that all tasks are done.
+
+**OpenSpec commands:**
+
+```bash
+openspec validate add-chapter-checklists --strict
+```
+
+**What the agent may do:** list, for each scenario in the spec delta, the file and section that satisfies it.
+
+**What you must check:** the listed evidence is real. Open the file and confirm the WHEN and THEN steps. A checked task is not proof that a scenario holds (see [5.7](#57-verify-the-implementation-against-scenarios)).
+
+### 7.5 Scenario 4: Handling a Specification Gap
+
+**Trigger:** while implementing, the agent finds a case that the specification does not cover, or two scenarios contradict each other.
+
+**What the agent should do:** stop and report the gap. It must not silently decide the behavior.
+
+**What you do:** update the change's `specs/` delta or `design.md` first, validate again, and then let the agent continue:
+
+```bash
+openspec validate add-chapter-checklists --strict
+```
+
+The specification is the place where the decision is recorded. A decision made only in chat is lost when the session ends.
+
+### 7.6 Scenario 5: Archiving Completed Work
+
+**Trigger:** every task is done and reviewed.
+
+**OpenSpec commands:**
+
+```bash
+openspec archive add-chapter-checklists --yes
+openspec validate --all --strict
+```
+
+**What the agent may do:** run the archive command and summarize the result.
+
+**What you must check:** the accepted specification in `openspec/specs/` now contains the intended behavior, and the change moved to `openspec/changes/archive/`. Review the diff before you commit it.
+
+
+### 7.7 Chapter Checklist
+
+- [ ] You can name the five situations where an agent helps with an OpenSpec change.
+- [ ] You know which parts of each scenario the agent may do and which parts you must check.
+- [ ] You know how to record a specification gap so the decision survives the session.
+- [ ] You can explain when not to use an agent.
+
+### 7.8 Official References
+
+- [OpenSpec Quickstart](https://openspec.dev/docs/quickstart)
+- [OpenSpec CLI Reference](https://openspec.dev/docs/cli)
 - [OpenSpec GitHub Repository](https://github.com/Fission-AI/OpenSpec)
