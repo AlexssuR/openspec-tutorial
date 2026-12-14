@@ -31,7 +31,7 @@ AI coding-agent integrations are optional and are not required to complete the t
 
 The tutorial is maintained in [docs/tutorial.md](docs/tutorial.md).
 
-Initial chapters:
+Chapters:
 
 1. Introduction to OpenSpec
 2. Installation
@@ -39,6 +39,7 @@ Initial chapters:
 4. Creating Your First Change
 5. Implementing a Change
 6. Validating and Archiving Changes
+7. Working with AI Agents
 
 ## Repository Structure
 
@@ -47,6 +48,9 @@ openspec-tutorial/
 ├── README.md
 ├── docs/
 │   └── tutorial.md
+├── scripts/
+│   ├── check_spec.py
+│   └── test_check_spec.py
 └── openspec/
     ├── config.yaml
     ├── specs/
@@ -54,6 +58,15 @@ openspec-tutorial/
 ```
 
 The OpenSpec directory structure follows the installed CLI version.
+
+## Spec Checker
+
+`scripts/check_spec.py` checks that each requirement uses MUST or SHALL and has at least one scenario with WHEN and THEN steps. It uses only the Python standard library.
+
+```bash
+python3 scripts/check_spec.py openspec/specs/tutorial-content/spec.md
+python3 -m unittest discover scripts
+```
 
 ## Git Navigation
 
@@ -68,6 +81,8 @@ Each completed tutorial chapter is merged into `main` and identified by a Git ta
 | step-04 | First change |
 | step-05 | Implementation |
 | step-06 | Validation and archiving |
+| step-07 | Working with AI agents |
+
 
 Compare milestones using:
 
