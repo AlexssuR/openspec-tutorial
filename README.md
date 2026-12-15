@@ -23,6 +23,8 @@ You will use:
 - OpenSpec CLI
 - An external AI chat interface for guidance and content generation
 
+This tutorial was written and tested with OpenSpec CLI version `2.3.0`. Run `openspec --version` to check your installed version. Newer versions may change commands or output.
+
 All commands, file creation, editing, validation, and Git operations are performed manually.
 
 AI coding-agent integrations are optional and are not required to complete the tutorial.
